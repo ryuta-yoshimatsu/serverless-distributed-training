@@ -1,0 +1,1078 @@
+# Lakeflow Job Configuration for Distributed Model Training
+# This job trains 100 different models in parallel with appropriate compute configurations
+
+resources:
+  jobs:
+    serverless_distributed_training_job:
+      name: serverless_distributed_training_job
+
+      max_concurrent_runs: 1
+      timeout_seconds: 14400  # 4 hours
+
+      # Job-level compute configuration
+      # CPU tasks (models 0-79) will use serverless compute via environment
+      # GPU tasks (models 80-99) will use the job cluster below
+
+      # Serverless compute environment for CPU tasks
+      environments:
+        - environment_key: serverless_env
+          spec:
+            client: "3"
+            dependencies:
+              - numpy>=1.24.0
+              - pandas>=2.0.0
+              - scikit-learn>=1.3.0
+              - lightgbm>=4.0.0
+              - mlflow>=2.10.0
+
+      # GPU cluster for PyTorch models only
+      job_clusters:
+        - job_cluster_key: gpu_cluster
+          new_cluster:
+            spark_version: 16.4.x-gpu-ml-scala2.12
+            node_type_id: g4dn.xlarge  # 1 GPU (NVIDIA T4), 4 cores, 16 GB RAM
+            num_workers: 0
+            data_security_mode: SINGLE_USER
+            single_user_name: ryuta.yoshimatsu@databricks.com
+            spark_conf:
+              spark.databricks.cluster.profile: singleNode
+              spark.master: local[*]
+            custom_tags:
+              ResourceClass: SingleNode
+
+      tasks:
+        # Data generation task (runs first) - Uses serverless compute
+        - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/data_generator.ipynb
+
+        # Logistic Regression models (IDs 0-19) - Serverless compute
+        - task_key: train_model_0
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "0"
+        - task_key: train_model_1
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "1"
+        - task_key: train_model_2
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "2"
+        - task_key: train_model_3
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "3"
+        - task_key: train_model_4
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "4"
+        - task_key: train_model_5
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "5"
+        - task_key: train_model_6
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "6"
+        - task_key: train_model_7
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "7"
+        - task_key: train_model_8
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "8"
+        - task_key: train_model_9
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "9"
+        - task_key: train_model_10
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "10"
+        - task_key: train_model_11
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "11"
+        - task_key: train_model_12
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "12"
+        - task_key: train_model_13
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "13"
+        - task_key: train_model_14
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "14"
+        - task_key: train_model_15
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "15"
+        - task_key: train_model_16
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "16"
+        - task_key: train_model_17
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "17"
+        - task_key: train_model_18
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "18"
+        - task_key: train_model_19
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "19"
+
+        # Random Forest models (IDs 20-39) - Serverless compute
+        - task_key: train_model_20
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "20"
+        - task_key: train_model_21
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "21"
+        - task_key: train_model_22
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "22"
+        - task_key: train_model_23
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "23"
+        - task_key: train_model_24
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "24"
+        - task_key: train_model_25
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "25"
+        - task_key: train_model_26
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "26"
+        - task_key: train_model_27
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "27"
+        - task_key: train_model_28
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "28"
+        - task_key: train_model_29
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "29"
+        - task_key: train_model_30
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "30"
+        - task_key: train_model_31
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "31"
+        - task_key: train_model_32
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "32"
+        - task_key: train_model_33
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "33"
+        - task_key: train_model_34
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "34"
+        - task_key: train_model_35
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "35"
+        - task_key: train_model_36
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "36"
+        - task_key: train_model_37
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "37"
+        - task_key: train_model_38
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "38"
+        - task_key: train_model_39
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "39"
+
+        # SVM models (IDs 40-59) - Serverless compute
+        - task_key: train_model_40
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "40"
+        - task_key: train_model_41
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "41"
+        - task_key: train_model_42
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "42"
+        - task_key: train_model_43
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "43"
+        - task_key: train_model_44
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "44"
+        - task_key: train_model_45
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "45"
+        - task_key: train_model_46
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "46"
+        - task_key: train_model_47
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "47"
+        - task_key: train_model_48
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "48"
+        - task_key: train_model_49
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "49"
+        - task_key: train_model_50
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "50"
+        - task_key: train_model_51
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "51"
+        - task_key: train_model_52
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "52"
+        - task_key: train_model_53
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "53"
+        - task_key: train_model_54
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "54"
+        - task_key: train_model_55
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "55"
+        - task_key: train_model_56
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "56"
+        - task_key: train_model_57
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "57"
+        - task_key: train_model_58
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "58"
+        - task_key: train_model_59
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "59"
+
+        # LightGBM models (IDs 60-79) - Serverless compute
+        - task_key: train_model_60
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "60"
+        - task_key: train_model_61
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "61"
+        - task_key: train_model_62
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "62"
+        - task_key: train_model_63
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "63"
+        - task_key: train_model_64
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "64"
+        - task_key: train_model_65
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "65"
+        - task_key: train_model_66
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "66"
+        - task_key: train_model_67
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "67"
+        - task_key: train_model_68
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "68"
+        - task_key: train_model_69
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "69"
+        - task_key: train_model_70
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "70"
+        - task_key: train_model_71
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "71"
+        - task_key: train_model_72
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "72"
+        - task_key: train_model_73
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "73"
+        - task_key: train_model_74
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "74"
+        - task_key: train_model_75
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "75"
+        - task_key: train_model_76
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "76"
+        - task_key: train_model_77
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "77"
+        - task_key: train_model_78
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "78"
+        - task_key: train_model_79
+          depends_on:
+            - task_key: generate_dataset
+          environment_key: serverless_env
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "79"
+
+        # PyTorch models (IDs 80-99) - GPU
+        - task_key: train_model_80
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "80"
+        - task_key: train_model_81
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "81"
+        - task_key: train_model_82
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "82"
+        - task_key: train_model_83
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "83"
+        - task_key: train_model_84
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "84"
+        - task_key: train_model_85
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "85"
+        - task_key: train_model_86
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "86"
+        - task_key: train_model_87
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "87"
+        - task_key: train_model_88
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "88"
+        - task_key: train_model_89
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "89"
+        - task_key: train_model_90
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "90"
+        - task_key: train_model_91
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "91"
+        - task_key: train_model_92
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "92"
+        - task_key: train_model_93
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "93"
+        - task_key: train_model_94
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "94"
+        - task_key: train_model_95
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "95"
+        - task_key: train_model_96
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "96"
+        - task_key: train_model_97
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "97"
+        - task_key: train_model_98
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "98"
+        - task_key: train_model_99
+          depends_on:
+            - task_key: generate_dataset
+          job_cluster_key: gpu_cluster
+          libraries:
+            - pypi:
+                package: numpy>=1.24.0
+            - pypi:
+                package: pandas>=2.0.0
+            - pypi:
+                package: scikit-learn>=1.3.0
+            - pypi:
+                package: torch>=2.0.0
+            - pypi:
+                package: mlflow>=2.10.0
+          notebook_task:
+            notebook_path: ../notebooks/train.ipynb
+            base_parameters:
+              model_id: "99"
